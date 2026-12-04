@@ -62,6 +62,14 @@ dialog::backdrop{background:rgba(5,20,35,.6)}
 .cta{display:block;text-align:center;margin-top:18px;background:var(--coral);color:#fff;font:600 16px Inter,sans-serif;padding:14px;border-radius:14px;text-decoration:none}
 .close{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
 .small{font-size:13px;color:var(--mute);margin-top:10px;text-align:center}
+.pick{display:inline-block;margin-top:14px;background:var(--lamp);color:#0f2233;font:600 16px Inter,sans-serif;padding:13px 18px;border:0;border-radius:14px;cursor:pointer;min-height:48px}
+.pick:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.fm label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+.fm .row{flex-wrap:wrap;overflow:visible}
+.fm input,.fm textarea,.fm select{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.fm textarea{min-height:80px;resize:vertical}
+.fm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fm .err{color:var(--coral);font-size:14px;margin-top:8px}
 </style>
 
 <header>
@@ -78,7 +86,8 @@ dialog::backdrop{background:rgba(5,20,35,.6)}
     <div style="display:flex;gap:8px;align-items:center;font:700 15px Unbounded,sans-serif;margin-bottom:10px"><svg class="logo" width="30" height="20" viewBox="300 270 480 180" aria-hidden="true"><path d="M330 430 L540 290 L750 430" fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/></svg>Chào Home</div>
     <h1>Жильё в Дананге на месяцы</h1>
     <p>Квартиры и дома у пляжа Ми Кхе и в Хай Тяу. Местные цены, честные видеообзоры, договор и регистрация на русском.</p>
-    <span class="note">Черновик: объекты и цены тестовые</span>
+    <span class="note">Черновик: объекты и цены тестовые</span><br>
+    <button class="pick" id="openReq">Подобрать жильё по моим критериям</button>
   </div></div>
 </header>
 
@@ -94,11 +103,25 @@ dialog::backdrop{background:rgba(5,20,35,.6)}
   <div class="grid" id="grid"></div>
 </div></main>
 
+<dialog id="req"><div style="position:relative"><button class="close" id="rclose" aria-label="Закрыть" style="background:var(--sand);color:var(--ink)">×</button></div><form class="dbody fm" id="rform">
+<h2>Подберём жильё</h2><div class="meta">Заполните, что важно. Заявка уйдёт нам в Telegram.</div>
+<label>Район</label><div class="row" id="r-d"></div>
+<label>Тип и комнаты</label><div class="row" id="r-t"></div>
+<label for="r-b">Бюджет в месяц</label><select id="r-b"><option>до 8 млн ₫ (≈ $315)</option><option>8–12 млн ₫ (≈ $315–470)</option><option selected>12–16 млн ₫ (≈ $470–630)</option><option>16–25 млн ₫ (≈ $630–985)</option><option>от 25 млн ₫</option></select>
+<div class="two"><div><label for="r-s">Заезд</label><input id="r-s" type="date"></div><div><label for="r-m">Срок</label><select id="r-m"><option>1–2 месяца</option><option>3 месяца</option><option selected>6 месяцев</option><option>год и больше</option></select></div></div>
+<label>Важно</label><div class="row" id="r-w"></div>
+<div class="two"><div><label for="r-p">Сколько человек</label><input id="r-p" inputmode="numeric" value="2"></div><div><label for="r-n">Как к вам обращаться</label><input id="r-n" autocomplete="given-name"></div></div>
+<label for="r-c">Пожелания</label><textarea id="r-c" placeholder="Например: тихо, рядом школа, нужен стол для работы"></textarea>
+<div class="err" id="r-e" hidden>Выберите хотя бы район или тип жилья.</div>
+<button class="cta" type="submit" style="width:100%;border:0;cursor:pointer">Отправить заявку в Telegram</button>
+<div class="small">Откроется чат с @chaohome_vn, сообщение уже будет набрано, останется нажать «Отправить».</div>
+</form></dialog>
 <dialog id="dlg"><div style="position:relative"><div class="ph" id="dph"></div><button class="close" id="dclose" aria-label="Закрыть">×</button></div><div class="dbody" id="dbody"></div></dialog>
 
 <script>
 {
-const CONTACT='https://t.me/your_contact';
+const CONTACT='https://t.me/chaohome_vn';
+const go=u=>{try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData){Telegram.WebApp.openTelegramLink(u);return}}catch(e){}location.href=u};
 const L=[
  {id:'DN-01',d:'Ан Тхыонг',type:'Студия',rooms:0,m2:35,price:8.5,dep:'1 месяц',min:3,beach:4,util:'Свет по счётчику, вода и интернет включены',free:'15 декабря',plus:['4 минуты до пляжа','Новый ремонт, большая кровать','Кафе и магазины рядом'],minus:['Окна во двор, мало света','Улица шумная вечером'],video:true},
  {id:'DN-02',d:'Ми Ан',type:'Квартира',rooms:1,m2:48,price:11,dep:'1 месяц',min:6,beach:7,util:'Свет 3 500 ₫/кВт, вода 100 000 ₫/мес',free:'сейчас',plus:['Отдельная спальня и кухня','Балкон','Тихий переулок'],minus:['Нет лифта, 4 этаж'],video:true},
@@ -148,7 +171,7 @@ function render(){
   const list=L.filter(pass);
   document.getElementById('count').textContent=list.length?`Найдено: ${list.length} из ${L.length}`:'';
   const g=document.getElementById('grid');
-  g.innerHTML=list.length?list.map(o=>{const i=L.indexOf(o);return `<button class="card" data-i="${i}"><div class="ph">${scene(o,i)}<span class="tag">${fmt(o.price)}</span>${o.video?'<span class="vid">▶ видеообзор</span>':''}</div><div class="body"><h3>${esc(o.type)}, ${roomsTxt(o.rooms)}, ${o.m2} м²</h3><div class="meta">${esc(o.d)} · ${o.beach} мин до пляжа · ${usd(o.price)}</div><div class="pills"><span class="pill">от ${o.min} мес.</span><span class="pill">свободно ${esc(o.free)}</span></div></div></button>`}).join(''):`<div class="empty">Под эти фильтры пока ничего нет.<br><button class="chip" id="reset">Сбросить фильтры</button></div>`;
+  g.innerHTML=list.length?list.map(o=>{const i=L.indexOf(o);return `<button class="card" data-i="${i}"><div class="ph">${scene(o,i)}<span class="tag">${fmt(o.price)}</span>${o.video?'<span class="vid">▶ видеообзор</span>':''}</div><div class="body"><h3>${esc(o.type)}, ${roomsTxt(o.rooms)}, ${o.m2} м²</h3><div class="meta">${esc(o.d)} · ${o.beach} мин до пляжа · ${usd(o.price)}</div><div class="pills"><span class="pill">от ${o.min} мес.</span><span class="pill">свободно ${esc(o.free)}</span></div></div></button>`}).join(''):`<div class="empty">Под эти фильтры пока ничего нет.<br><button class="chip" id="reset">Сбросить фильтры</button> <button class="chip" data-req="1">Оставить заявку на подбор</button></div>`;
 }
 function open(i){
   const o=L[i];
@@ -157,11 +180,13 @@ function open(i){
   <div class="facts"><div class="fact"><b>${fmt(o.price)}</b><span>в месяц, ${usd(o.price)}</span></div><div class="fact"><b>${o.m2} м²</b><span>площадь</span></div><div class="fact"><b>${esc(o.dep)}</b><span>депозит</span></div><div class="fact"><b>от ${o.min} мес.</b><span>минимальный срок</span></div></div>
   <p style="margin:0 0 14px;font-size:15px"><b>Коммуналка:</b> ${esc(o.util)}. <b>Свободно:</b> ${esc(o.free)}.</p>
   <div class="pc"><div class="plus"><h4>Плюсы</h4><ul>${o.plus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="minus"><h4>Минусы</h4><ul>${o.minus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
-  <a class="cta" href="${CONTACT}?text=${encodeURIComponent('Здравствуйте! Интересует объект '+o.id)}">Записаться на просмотр</a>
+  <a class="cta" data-go="${CONTACT}?text=${encodeURIComponent('Здравствуйте! Интересует объект '+o.id)}" href="${CONTACT}?text=${encodeURIComponent('Здравствуйте! Интересует объект '+o.id)}">Записаться на просмотр</a>
   <div class="small">Точный адрес сообщаем после записи на просмотр.</div>`;
   document.getElementById('dlg').showModal();
 }
 document.addEventListener('click',e=>{
+  const lk=e.target.closest('a[data-go]');if(lk){e.preventDefault();go(lk.dataset.go);return}
+  if(e.target.closest('#openReq,[data-req]')){document.getElementById('req').showModal();return}
   const c=e.target.closest('.chip[data-k]');
   if(c){F[c.dataset.k]=c.dataset.v;chips();render();return}
   if(e.target.closest('#reset')){F.d=F.r=F.p=F.t='all';chips();render();return}
@@ -170,6 +195,26 @@ document.addEventListener('click',e=>{
 const dlg=document.getElementById('dlg');
 document.getElementById('dclose').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+const RQ={d:['Ан Тхыонг / Ми Кхе','Ми Ан','Фыок Ми','Сон Чя','Хай Тяу (центр)','Не важно'],t:['Студия','1 спальня','2 спальни','3+ спальни','Дом','Вилла'],w:['Бассейн','Вид на море','Рядом с пляжем','Можно с животными','Рабочее место','Стиральная машина','Парковка байка','Рядом школа']};
+const RS={d:new Set(),t:new Set(),w:new Set()};
+function rchips(){['d','t','w'].forEach(k=>{document.getElementById('r-'+k).innerHTML=RQ[k].map(v=>`<button type="button" class="chip" data-rk="${k}" data-rv="${esc(v)}" aria-pressed="${RS[k].has(v)}">${esc(v)}</button>`).join('')})}
+rchips();
+document.getElementById('rform').addEventListener('click',e=>{const c=e.target.closest('[data-rk]');if(!c)return;const S=RS[c.dataset.rk];S.has(c.dataset.rv)?S.delete(c.dataset.rv):S.add(c.dataset.rv);rchips()});
+const rq=document.getElementById('req');
+document.getElementById('rclose').addEventListener('click',()=>rq.close());
+rq.addEventListener('click',e=>{if(e.target===rq)rq.close()});
+document.getElementById('rform').addEventListener('submit',e=>{
+  e.preventDefault();const v=id=>document.getElementById(id).value.trim();
+  if(!RS.d.size&&!RS.t.size){document.getElementById('r-e').hidden=false;return}
+  document.getElementById('r-e').hidden=true;
+  const st=v('r-s')?v('r-s').split('-').reverse().join('.'):'гибко';
+  const lines=['Здравствуйте! Хочу подобрать жильё в Дананге.',
+   RS.d.size?'Район: '+[...RS.d].join(', '):'',RS.t.size?'Жильё: '+[...RS.t].join(', '):'',
+   'Бюджет: '+v('r-b'),'Заезд: '+st+', срок: '+v('r-m'),'Человек: '+(v('r-p')||'не указано'),
+   RS.w.size?'Важно: '+[...RS.w].join(', '):'',v('r-c')?'Пожелания: '+v('r-c'):'',v('r-n')?'Меня зовут '+v('r-n'):''].filter(Boolean);
+  go(CONTACT+'?text='+encodeURIComponent(lines.join('\n')));
+});
 chips();render();
 }
 </script>
