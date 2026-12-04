@@ -2,16 +2,9 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>Chào Home каталог</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a phone catalog for people choosing a home by the sea
-   IDEA a beach-town rental board: each listing a postcard with sea, sand and price tag
-   PICTURE the sea band on top with a drawn Mỹ Khê horizon; every card has its own drawn scene until real photos arrive
-   COLOUR sea blue #0a6fb8 dominant, sand #f3e3c3 support, coral #ff6a4d accent for price and CTA
-   TYPE Unbounded (display) + Inter (text)
-   LAYOUT phone: title band, sticky filter chips, one-column cards; laptop: cards in 2–3 columns inside 1100px */
 :root{color-scheme:light dark;--bg:light-dark(#fffdf8,#0b1620);--card:light-dark(#ffffff,#132433);--ink:light-dark(#0f2233,#eaf2f8);--mute:light-dark(#5a6b7a,#9db0c0);--sea:light-dark(#0b5d7a,#3aa0c8);--sand:light-dark(#f4ecdd,#1d2a33);--coral:#ff6a4d;--lamp:#f4b528;--line:light-dark(#e6e1d6,#22374a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -20,10 +13,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 .wrap{max-width:1100px;margin:0 auto}
 header{position:relative;background:var(--sea);color:#fff;overflow:hidden}
 header>svg{position:absolute;inset:0;width:100%;height:100%}
-header .in{position:relative;padding-block:28px 64px}
+header .in{position:relative;padding-block:28px 60px}
 h1{font:700 clamp(28px,6vw,44px)/1.05 Unbounded,sans-serif;letter-spacing:-.02em;margin:0 0 8px;max-width:14em}
 header p{margin:0;max-width:34em;opacity:.92}
-.note{display:inline-block;margin-top:12px;font-size:13px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:99px}
 .filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
 .row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .row+.row{margin-top:8px}
@@ -31,25 +23,47 @@ header p{margin:0;max-width:34em;opacity:.92}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 .count{font-size:14px;color:var(--mute);padding-block:14px 4px}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));padding-bottom:40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;padding:0}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;padding:0;box-shadow:0 1px 2px rgba(15,34,51,.06),0 8px 24px -12px rgba(15,34,51,.18)}
 .card:hover{border-color:var(--sea)}
 .card:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
-.ph{position:relative;aspect-ratio:4/3;background:var(--sand)}
-.ph svg{position:absolute;inset:0;width:100%;height:100%}
-.tag{position:absolute;left:12px;bottom:12px;background:var(--lamp);color:#0f2233;font:700 15px Unbounded,sans-serif;padding:6px 10px;border-radius:10px;white-space:nowrap}
-.vid{position:absolute;right:12px;top:12px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:4px 9px;border-radius:99px}
+.ph{position:relative;aspect-ratio:4/3;background:var(--sand);overflow:hidden}
+.ph img,.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kb{animation:kb 14s ease-in-out infinite alternate;transform-origin:var(--o,50% 50%)}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.kb{animation:none}}
+.ph::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.45));pointer-events:none}
+.tag{position:absolute;left:12px;bottom:12px;z-index:1;background:var(--lamp);color:#0f2233;font:700 15px Unbounded,sans-serif;padding:6px 10px;border-radius:10px;white-space:nowrap}
+.tag small{font:500 12px Inter,sans-serif;margin-left:4px}
+.badges{position:absolute;right:12px;top:12px;z-index:1;display:flex;gap:6px}
+.badge{background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;padding:4px 9px;border-radius:99px;backdrop-filter:blur(4px)}
+.nphotos{position:absolute;right:12px;bottom:14px;z-index:1;color:#fff;font-size:13px;opacity:.95}
 .body{padding:14px 16px 16px}
-.body h3{margin:0 0 4px;font:600 17px/1.3 Inter,sans-serif}
+.body h3{margin:0 0 2px;font:600 17px/1.3 Inter,sans-serif}
 .meta{color:var(--mute);font-size:14px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .pill{font-size:13px;background:var(--sand);color:var(--ink);padding:3px 9px;border-radius:8px}
 .empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--mute)}
-.empty button{margin-top:12px}
-dialog{border:0;padding:0;border-radius:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100svh - 24px);background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(5,20,35,.6)}
-.dbody{padding:18px 20px 22px}
-.dbody h2{font:700 22px/1.15 Unbounded,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+dialog{border:0;padding:0;border-radius:20px;width:min(600px,calc(100vw - 16px));max-height:calc(100svh - 16px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,20,35,.7)}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/3;background:#000}
+.gal::-webkit-scrollbar{display:none}
+.slide{flex:none;width:100%;scroll-snap-align:center;position:relative}
+.slide img,.slide video{width:100%;height:100%;object-fit:cover;display:block}
+.slide video.v{object-fit:contain;background:#000}
+.cap{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:4px 10px;border-radius:99px}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#0f2233;font-size:20px;cursor:pointer;display:none}
+@media(hover:hover){.gnav{display:block}}
+.gnav.p{left:10px}.gnav.n{right:10px}
+.dots{display:flex;gap:5px;justify-content:center;padding:10px 0 0;flex-wrap:wrap}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--sea);width:16px;border-radius:3px}
+.thumbs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 20px 0}
+.thumbs button{flex:none;width:64px;height:48px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:none}
+.thumbs button[aria-current=true]{border-color:var(--sea)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.dbody{padding:16px 20px 22px}
+.dbody h2{font:700 21px/1.2 Unbounded,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:16px 0}
 .fact{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .fact b{display:block;font-size:16px}
@@ -60,10 +74,10 @@ dialog::backdrop{background:rgba(5,20,35,.6)}
 .pc ul{margin:0;padding-left:18px;font-size:15px}
 .plus h4{color:var(--sea)}.minus h4{color:var(--coral)}
 .cta{display:block;text-align:center;margin-top:18px;background:var(--coral);color:#fff;font:600 16px Inter,sans-serif;padding:14px;border-radius:14px;text-decoration:none}
-.close{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
+.vbtn{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;margin-top:12px;background:var(--sand);color:var(--ink);font:600 15px Inter,sans-serif;padding:12px;border-radius:14px;border:0;cursor:pointer}
+.close{position:absolute;right:10px;top:10px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
 .small{font-size:13px;color:var(--mute);margin-top:10px;text-align:center}
 .pick{display:inline-block;margin-top:14px;background:var(--lamp);color:#0f2233;font:600 16px Inter,sans-serif;padding:13px 18px;border:0;border-radius:14px;cursor:pointer;min-height:48px}
-.pick:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .fm label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .fm .row{flex-wrap:wrap;overflow:visible}
 .fm input,.fm textarea,.fm select{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
@@ -83,19 +97,17 @@ dialog::backdrop{background:rgba(5,20,35,.6)}
     <path d="M0 240 Q220 232 420 242 T800 238 V260 H0Z" fill="#f4ecdd"/>
   </svg>
   <div class="in pad"><div class="wrap">
-    <div style="display:flex;gap:8px;align-items:center;font:700 15px Unbounded,sans-serif;margin-bottom:10px"><svg class="logo" width="30" height="20" viewBox="300 270 480 180" aria-hidden="true"><path d="M330 430 L540 290 L750 430" fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/></svg>Chào Home</div>
+    <div style="display:flex;gap:8px;align-items:center;font:700 15px Unbounded,sans-serif;margin-bottom:10px"><svg width="30" height="20" viewBox="300 270 480 180" aria-hidden="true"><path d="M330 430 L540 290 L750 430" fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/></svg>Chào Home</div>
     <h1>Жильё в Дананге на месяцы</h1>
-    <p>Квартиры и дома у пляжа Ми Кхе и в Хай Тяу. Местные цены, честные видеообзоры, договор и регистрация на русском.</p>
-    <span class="note">Черновик: объекты и цены тестовые</span><br>
+    <p>Квартиры, студии и дома напрямую от хозяев. Настоящие фото и видео, местные цены, договор и регистрация на русском.</p>
     <button class="pick" id="openReq">Подобрать жильё по моим критериям</button>
   </div></div>
 </header>
 
 <nav class="filters pad" aria-label="Фильтры"><div class="wrap">
-  <div class="row" id="f-district"></div>
-  <div class="row" id="f-rooms"></div>
-  <div class="row" id="f-price"></div>
-  <div class="row" id="f-term"></div>
+  <div class="row" id="f-a"></div>
+  <div class="row" id="f-k"></div>
+  <div class="row" id="f-p"></div>
 </div></nav>
 
 <main class="pad"><div class="wrap">
@@ -107,8 +119,8 @@ dialog::backdrop{background:rgba(5,20,35,.6)}
 <h2>Подберём жильё</h2><div class="meta">Заполните, что важно. Заявка уйдёт нам в Telegram.</div>
 <label>Район</label><div class="row" id="r-d"></div>
 <label>Тип и комнаты</label><div class="row" id="r-t"></div>
-<label for="r-b">Бюджет в месяц</label><select id="r-b"><option>до 8 млн ₫ (≈ $315)</option><option>8–12 млн ₫ (≈ $315–470)</option><option selected>12–16 млн ₫ (≈ $470–630)</option><option>16–25 млн ₫ (≈ $630–985)</option><option>от 25 млн ₫</option></select>
-<div class="two"><div><label for="r-s">Заезд</label><input id="r-s" type="date"></div><div><label for="r-m">Срок</label><select id="r-m"><option>1–2 месяца</option><option>3 месяца</option><option selected>6 месяцев</option><option>год и больше</option></select></div></div>
+<label for="r-b">Бюджет в месяц</label><select id="r-b"><option>до 8 млн ₫ (≈ $315)</option><option selected>8–12 млн ₫ (≈ $315–470)</option><option>12–16 млн ₫ (≈ $470–630)</option><option>16–25 млн ₫ (≈ $630–985)</option><option>от 25 млн ₫</option></select>
+<div class="two"><div><label for="r-s">Заезд</label><input id="r-s" type="date"></div><div><label for="r-m">Срок</label><select id="r-m"><option>посуточно</option><option>1–2 месяца</option><option>3 месяца</option><option selected>6 месяцев</option><option>год и больше</option></select></div></div>
 <label>Важно</label><div class="row" id="r-w"></div>
 <div class="two"><div><label for="r-p">Сколько человек</label><input id="r-p" inputmode="numeric" value="2"></div><div><label for="r-n">Как к вам обращаться</label><input id="r-n" autocomplete="given-name"></div></div>
 <label for="r-c">Пожелания</label><textarea id="r-c" placeholder="Например: тихо, рядом школа, нужен стол для работы"></textarea>
@@ -116,87 +128,85 @@ dialog::backdrop{background:rgba(5,20,35,.6)}
 <button class="cta" type="submit" style="width:100%;border:0;cursor:pointer">Отправить заявку в Telegram</button>
 <div class="small">Откроется чат с @chaohome_vn, сообщение уже будет набрано, останется нажать «Отправить».</div>
 </form></dialog>
-<dialog id="dlg"><div style="position:relative"><div class="ph" id="dph"></div><button class="close" id="dclose" aria-label="Закрыть">×</button></div><div class="dbody" id="dbody"></div></dialog>
+
+<dialog id="dlg"><div style="position:relative"><div class="gal" id="gal"></div><button class="gnav p" id="gp" aria-label="Назад">‹</button><button class="gnav n" id="gn" aria-label="Вперёд">›</button><button class="close" id="dclose" aria-label="Закрыть">×</button></div><div class="thumbs" id="thumbs"></div><div class="dbody" id="dbody"></div></dialog>
 
 <script>
-{
+const L=[{"id": "L-26", "kind": "Дом", "rooms": 3, "m2": 120, "price": 9, "area": "fpt", "d": "Хоа Хай · FPT City", "title": "Дом с 3 спальнями", "live": "video/l-26-live.mp4", "dep": "уточняется", "min": "уточняется", "util": "Свет и вода по счётчику", "plus": ["Три спальни, подходит семье", "Большая гостиная с кожаной мебелью", "Кухня с индукцией и вытяжкой", "Полностью с мебелью"], "minus": ["Далеко от центра, нужен байк"], "photos": [["l-26-1.jpg", "Гостиная"], ["l-26-2.jpg", "Гостиная и столовая"], ["l-26-3.jpg", "Кухня"], ["l-26-4.jpg", "Кухня"], ["l-26-5.jpg", "Обеденная зона"], ["l-26-6.jpg", "Спальня 1"], ["l-26-7.jpg", "Спальня 2"], ["l-26-8.jpg", "Спальня 3"], ["l-26-9.jpg", "Коридор"], ["l-26-10.jpg", "Холл"]], "thumb": "img/l-26-thumb.jpg"}, {"id": "L-03", "kind": "Квартира", "rooms": 1, "m2": 40, "price": 8, "area": "sea", "d": "Ми Ан · Нгу Хань Шон", "title": "Квартира с отдельной спальней", "video": "video/l-03.mp4", "dep": "1 месяц", "min": "уточняется", "util": "Свет 4 000 ₫/кВт, вода 100 000 ₫ с человека", "plus": ["Стиральная и сушильная машина", "Отдельная кухня", "Уже живут иностранцы, регистрацию делают"], "minus": ["Нет лифта, 2–3 этаж", "Вид из окна в стену"], "photos": [["l-03-1.jpg", "Спальня"], ["l-03-2.jpg", "Комната с диваном"], ["l-03-3.jpg", "ТВ и кухня"], ["l-03-4.jpg", "Кухня"], ["l-03-5.jpg", "Кровать"], ["l-03-6.jpg", "Рабочее место"], ["l-03-7.jpg", "Санузел"], ["l-03-8.jpg", "Душ"]], "thumb": "img/l-03-thumb.jpg"}, {"id": "L-17", "kind": "Квартира", "rooms": 1, "m2": 35, "price": 13, "priceNote": "цену уточняем", "area": "sontra", "d": "Ан Хай Бак · Сон Чя", "title": "Квартира с балконом", "video": "video/l-17.mp4", "dep": "уточняется", "min": "уточняется", "util": "Уточняем у хозяина", "plus": ["Свежий ремонт", "Отдельная спальня", "Балкон с зеленью и местом для стирки"], "minus": ["Компактная, 35 м²"], "photos": [["l-17-1.jpg", "Гостиная"], ["l-17-2.jpg", "Гостиная"], ["l-17-3.jpg", "Спальня"], ["l-17-4.jpg", "Кухня"], ["l-17-5.jpg", "Балкон"], ["l-17-6.jpg", "Балкон и стирка"], ["l-17-7.jpg", "Санузел"]], "thumb": "img/l-17-thumb.jpg"}, {"id": "L-23", "kind": "Студия", "rooms": 0, "m2": 35, "price": 8, "area": "sontra", "d": "Фыок Ми · Сон Чя", "title": "Студия с кухней", "video": "video/l-23.mp4", "dep": "1 месяц + оплата 1 месяц", "min": "от 1 месяца", "util": "Свет и вода по счётчику", "plus": ["Своя стиральная машина", "Кухня и обеденный стол", "Договор можно от 1 месяца"], "minus": ["Кухня и кровать в одной комнате"], "photos": [["l-23-1.jpg", "Студия"], ["l-23-2.jpg", "Спальная зона"], ["l-23-3.jpg", "Зона отдыха"], ["l-23-4.jpg", "Кухня"], ["l-23-5.jpg", "Столовая"], ["l-23-6.jpg", "Санузел"]], "thumb": "img/l-23-thumb.jpg"}, {"id": "L-22", "kind": "Студия", "rooms": 0, "m2": 35, "price": 6.5, "area": "sontra", "d": "Ман Тхай · Сон Чя", "title": "Студия с балконом", "video": "video/l-22.mp4", "dep": "1 месяц + оплата 1 месяц", "min": "уточняется", "util": "Свет 4 000 ₫/кВт, сервис 150 000 ₫ с человека: интернет, лифт, уборка", "plus": ["Балкон", "Лифт", "Интернет и уборка в сервисе"], "minus": ["Стиральная машина общая, на крыше"], "photos": [["l-22-1.jpg", "Студия"], ["l-22-2.jpg", "Спальная зона"], ["l-22-3.jpg", "Кровать"], ["l-22-4.jpg", "Кухня"], ["l-22-5.jpg", "Столик у окна"], ["l-22-6.jpg", "Вид с балкона"], ["l-22-7.jpg", "Санузел"]], "thumb": "img/l-22-thumb.jpg"}, {"id": "L-09", "kind": "Дом", "rooms": null, "m2": null, "price": 15, "area": "sea", "d": "Нгу Хань Шон", "title": "Дом с большим первым этажом", "dep": "2 месяца + оплата 1 месяц", "min": "от 1 года", "util": "Уточняем у хозяина", "plus": ["Целый дом", "Первый этаж можно под кафе или мастерскую", "Хозяин делает регистрацию"], "minus": ["Старый дом", "Только от года, депозит 2 месяца"], "photos": [["l-09-1.jpg", "Первый этаж"], ["l-09-2.jpg", "Спальня"], ["l-09-3.jpg", "Зал на первом этаже"], ["l-09-4.jpg", "Фасад"]], "thumb": "img/l-09-thumb.jpg"}, {"id": "D-01", "kind": "Посуточно", "rooms": 0, "m2": null, "night": "300–350 тыс ₫", "area": "sea", "d": "Кхюэ Ми · Нгу Хань Шон", "title": "Студии посуточно", "dep": "нет", "min": "от 1 ночи", "util": "Всё включено", "plus": ["Любое число ночей", "Лифт в доме", "Уютный ремонт, есть номера с антресолью"], "minus": ["Номера разные, уточняйте, какой свободен"], "photos": [["d-01-1.jpg", "Студия с антресолью"], ["d-01-2.jpg", "Студия"], ["d-01-3.jpg", "Зона отдыха"], ["d-01-4.jpg", "Кухня"], ["d-01-5.jpg", "Лифт в доме"], ["d-01-6.jpg", "Другой вариант номера"], ["d-01-7.jpg", "Спальня"], ["d-01-8.jpg", "Санузел"]], "thumb": "img/d-01-thumb.jpg"}];
 const CONTACT='https://t.me/chaohome_vn';
 const go=u=>{try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData){Telegram.WebApp.openTelegramLink(u);return}}catch(e){}location.href=u};
-const L=[
- {id:'DN-01',d:'Ан Тхыонг',type:'Студия',rooms:0,m2:35,price:8.5,dep:'1 месяц',min:3,beach:4,util:'Свет по счётчику, вода и интернет включены',free:'15 декабря',plus:['4 минуты до пляжа','Новый ремонт, большая кровать','Кафе и магазины рядом'],minus:['Окна во двор, мало света','Улица шумная вечером'],video:true},
- {id:'DN-02',d:'Ми Ан',type:'Квартира',rooms:1,m2:48,price:11,dep:'1 месяц',min:6,beach:7,util:'Свет 3 500 ₫/кВт, вода 100 000 ₫/мес',free:'сейчас',plus:['Отдельная спальня и кухня','Балкон','Тихий переулок'],minus:['Нет лифта, 4 этаж'],video:true},
- {id:'DN-03',d:'Фыок Ми',type:'Квартира',rooms:1,m2:52,price:13.5,dep:'2 месяца',min:6,beach:3,util:'Свет по счётчику, интернет включён',free:'1 января',plus:['Бассейн на крыше','Вид на море с балкона','Уборка раз в неделю'],minus:['Депозит 2 месяца'],video:true},
- {id:'DN-04',d:'Хай Тяу',type:'Студия',rooms:0,m2:30,price:7,dep:'1 месяц',min:3,beach:20,util:'Всё включено, кроме света',free:'сейчас',plus:['Самая низкая цена','Центр, рынок Хан рядом'],minus:['До пляжа 20 минут','Маленькая кухня'],video:false},
- {id:'DN-05',d:'Ан Хай',type:'Квартира',rooms:2,m2:70,price:15,dep:'1 месяц',min:6,beach:10,util:'Свет по счётчику, вода 150 000 ₫/мес',free:'20 декабря',plus:['Две спальни, два санузла','Стиральная машина','Подходит семье'],minus:['Старый дом, простой ремонт'],video:true},
- {id:'DN-06',d:'Ми Ан',type:'Квартира',rooms:2,m2:78,price:19,dep:'1 месяц',min:12,beach:5,util:'Свет по счётчику, интернет включён',free:'сейчас',plus:['Комплекс с охраной и бассейном','Панорамные окна'],minus:['Только от 12 месяцев'],video:true},
- {id:'DN-07',d:'Хай Тяу',type:'Квартира',rooms:2,m2:65,price:13,dep:'1 месяц',min:6,beach:18,util:'Свет и вода по счётчику',free:'5 января',plus:['Вид на реку Хан','Рядом школы и садики'],minus:['Далеко от пляжа'],video:false},
- {id:'DN-08',d:'Ан Тхыонг',type:'Дом',rooms:3,m2:120,price:24,dep:'1 месяц',min:6,beach:6,util:'Свет по счётчику, вода 200 000 ₫/мес',free:'сейчас',plus:['Три этажа, терраса на крыше','Можно с животными'],minus:['Без мебели в одной спальне'],video:true},
- {id:'DN-09',d:'Фыок Ми',type:'Дом',rooms:2,m2:90,price:16,dep:'1 месяц',min:12,beach:8,util:'Свет по счётчику',free:'1 января',plus:['Двор для парковки байка','Тихий район'],minus:['Только от 12 месяцев','Простой ремонт'],video:true},
- {id:'DN-10',d:'Ми Ан',type:'Вилла',rooms:4,m2:250,price:45,dep:'2 месяца',min:6,beach:3,util:'Свет по счётчику, уборка бассейна включена',free:'15 декабря',plus:['Свой бассейн','3 минуты до моря','Садовник и уборка'],minus:['Депозит 2 месяца'],video:true}
-];
-const F={d:'all',r:'all',p:'all',t:'all'};
+const F={a:'all',k:'all',p:'all'};
 const groups=[
- ['f-district','d',[['all','Все районы'],['Ан Тхыонг','Ан Тхыонг'],['Ми Ан','Ми Ан'],['Фыок Ми','Фыок Ми'],['Ан Хай','Ан Хай'],['Хай Тяу','Хай Тяу']]],
- ['f-rooms','r',[['all','Любые комнаты'],['0','Студия'],['1','1 спальня'],['2','2 спальни'],['3','3+ спальни']]],
- ['f-price','p',[['all','Любая цена'],['10','до 10 млн'],['15','10–15 млн'],['25','15–25 млн'],['999','от 25 млн']]],
- ['f-term','t',[['all','Любой срок'],['3','от 3 мес.'],['6','от 6 мес.'],['12','на год']]]
+ ['f-a','a',[['all','Все районы'],['sea','У моря: Ми Ан, Кхюэ Ми'],['sontra','Сон Чя'],['fpt','FPT City']]],
+ ['f-k','k',[['all','Любое жильё'],['studio','Студии'],['1','1 спальня'],['house','Дома'],['day','Посуточно']]],
+ ['f-p','p',[['all','Любая цена'],['7','до 7 млн'],['10','7–10 млн'],['99','от 10 млн']]]
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=p=>(p%1?p.toFixed(1).replace('.',','):p)+' млн ₫';
+const num=p=>(p%1?p.toFixed(1).replace('.',','):p);
 const usd=p=>'≈ $'+Math.round(p*1e6/25400/10)*10;
-const roomsTxt=r=>r===0?'студия':r===1?'1 спальня':r+' спальни';
-const band=p=>p<=10?'10':p<=15?'15':p<=25?'25':'999';
-function scene(o,i){
-  let s=i*7919+13;const rnd=()=>(s=s*16807%2147483647)/2147483647;
-  const hue=[205,195,210,200,190][i%5],h=o.type==='Дом'||o.type==='Вилла';
-  const bw=h?150:110,bh=h?90:150,bx=150-bw/2+(rnd()*40-20);
-  let win='';for(let y=0;y<(h?2:5);y++)for(let x=0;x<(h?3:3);x++)win+=`<rect x="${bx+14+x*(bw-28)/3}" y="${220-bh+14+y*26}" width="${(bw-28)/3-8}" height="16" rx="2" fill="#ffe9a8" opacity="${.5+rnd()*.5}"/>`;
-  const pool=o.type==='Вилла'?`<rect x="${bx+bw+6}" y="206" width="70" height="14" rx="7" fill="#58c4f0"/>`:'';
-  const palm=`<g transform="translate(${bx>140?40:250},0)"><path d="M0 222 Q4 180 -2 150" stroke="#6b4a2b" stroke-width="5" fill="none"/><path d="M-2 150 q-30 -6 -42 10 M-2 150 q28 -10 40 6 M-2 150 q-18 -22 -36 -18 M-2 150 q14 -24 34 -20" stroke="#2f8f5b" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
-  return `<svg viewBox="0 0 300 225" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue} 75% 62%)"/><stop offset="1" stop-color="hsl(${hue} 70% 82%)"/></linearGradient></defs><rect width="300" height="225" fill="url(#g${i})"/><path d="M0 170 Q150 158 300 172 V225 H0Z" fill="hsl(${hue} 70% 45%)" opacity=".5"/><path d="M0 214 Q150 206 300 216 V225 H0Z" fill="#f4ecdd"/><rect x="${bx}" y="${220-bh}" width="${bw}" height="${bh}" rx="4" fill="#fbf7ef"/><rect x="${bx+bw*.62}" y="${220-bh}" width="${bw*.38}" height="${bh}" fill="#000" opacity=".08"/>${h?`<path d="M${bx-8} ${220-bh} L${bx+bw/2} ${220-bh-34} L${bx+bw+8} ${220-bh}Z" fill="#d9654a"/>`:''}${win}${pool}${palm}</svg>`;
-}
-function chips(){
-  groups.forEach(([id,k,opts])=>{
-    document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${F[k]===v}">${esc(l)}</button>`).join('');
-  });
-}
+const priceTag=o=>o.night?`${esc(o.night)}<small>/ ночь</small>`:`${num(o.price)} млн ₫<small>/ мес</small>`;
+const roomsTxt=o=>o.kind==='Посуточно'?'студия':o.rooms===0?'студия':o.rooms==null?'':o.rooms===1?'1 спальня':o.rooms+' спальни';
+function kindKey(o){return o.kind==='Посуточно'?'day':o.kind==='Дом'?'house':o.rooms===0?'studio':String(o.rooms)}
 function pass(o){
-  if(F.d!=='all'&&o.d!==F.d)return false;
-  if(F.r!=='all'&&(F.r==='3'?o.rooms<3:o.rooms!==+F.r))return false;
-  if(F.p!=='all'&&band(o.price)!==F.p)return false;
-  if(F.t!=='all'&&o.min>+F.t)return false;
+  if(F.a!=='all'&&o.area!==F.a)return false;
+  if(F.k!=='all'&&kindKey(o)!==F.k)return false;
+  if(F.p!=='all'){if(o.night)return false;const b=o.price<=7?'7':o.price<=10?'10':'99';if(b!==F.p)return false}
   return true;
+}
+function chips(){groups.forEach(([id,k,opts])=>{document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${F[k]===v}">${esc(l)}</button>`).join('')})}
+const origins=['30% 60%','70% 40%','50% 70%','40% 30%','60% 55%'];
+function cover(o,i){
+  const img=`<img class="kb" style="--o:${origins[i%5]}" src="${o.thumb}" alt="${esc(o.title)}" loading="${i<2?'eager':'lazy'}">`;
+  return o.live?`<video src="${o.live}" poster="${o.thumb}" muted autoplay loop playsinline preload="metadata" aria-hidden="true"></video>`:img;
 }
 function render(){
   const list=L.filter(pass);
   document.getElementById('count').textContent=list.length?`Найдено: ${list.length} из ${L.length}`:'';
-  const g=document.getElementById('grid');
-  g.innerHTML=list.length?list.map(o=>{const i=L.indexOf(o);return `<button class="card" data-i="${i}"><div class="ph">${scene(o,i)}<span class="tag">${fmt(o.price)}</span>${o.video?'<span class="vid">▶ видеообзор</span>':''}</div><div class="body"><h3>${esc(o.type)}, ${roomsTxt(o.rooms)}, ${o.m2} м²</h3><div class="meta">${esc(o.d)} · ${o.beach} мин до пляжа · ${usd(o.price)}</div><div class="pills"><span class="pill">от ${o.min} мес.</span><span class="pill">свободно ${esc(o.free)}</span></div></div></button>`}).join(''):`<div class="empty">Под эти фильтры пока ничего нет.<br><button class="chip" id="reset">Сбросить фильтры</button> <button class="chip" data-req="1">Оставить заявку на подбор</button></div>`;
+  document.getElementById('grid').innerHTML=list.length?list.map(o=>{const i=L.indexOf(o);
+    const b=[o.live?'<span class="badge">● живое фото</span>':'',o.video?'<span class="badge">▶ видео</span>':''].join('');
+    const pills=[o.m2?o.m2+' м²':'',o.min&&o.min!=='уточняется'?o.min:'',o.night?'':usd(o.price)].filter(Boolean).map(t=>`<span class="pill">${esc(t)}</span>`).join('');
+    return `<button class="card" data-i="${i}"><div class="ph">${cover(o,i)}<span class="tag">${priceTag(o)}</span><div class="badges">${b}</div><span class="nphotos">${o.photos.length} фото</span></div><div class="body"><h3>${esc(o.title)}</h3><div class="meta">${esc(o.d)}</div><div class="pills">${pills}</div></div></button>`}).join('')
+    :`<div class="empty">Под эти фильтры пока ничего нет.<br><br><button class="chip" id="reset">Сбросить фильтры</button> <button class="chip" data-req="1">Оставить заявку на подбор</button></div>`;
 }
+let cur=null;
 function open(i){
-  const o=L[i];
-  document.getElementById('dph').innerHTML=scene(o,i)+`<span class="tag">${fmt(o.price)}</span>`;
-  document.getElementById('dbody').innerHTML=`<h2>${esc(o.type)}, ${roomsTxt(o.rooms)}</h2><div class="meta">${esc(o.d)} · ${o.beach} мин пешком до пляжа · ${esc(o.id)}</div>
-  <div class="facts"><div class="fact"><b>${fmt(o.price)}</b><span>в месяц, ${usd(o.price)}</span></div><div class="fact"><b>${o.m2} м²</b><span>площадь</span></div><div class="fact"><b>${esc(o.dep)}</b><span>депозит</span></div><div class="fact"><b>от ${o.min} мес.</b><span>минимальный срок</span></div></div>
-  <p style="margin:0 0 14px;font-size:15px"><b>Коммуналка:</b> ${esc(o.util)}. <b>Свободно:</b> ${esc(o.free)}.</p>
-  <div class="pc"><div class="plus"><h4>Плюсы</h4><ul>${o.plus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="minus"><h4>Минусы</h4><ul>${o.minus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
-  <a class="cta" data-go="${CONTACT}?text=${encodeURIComponent('Здравствуйте! Интересует объект '+o.id)}" href="${CONTACT}?text=${encodeURIComponent('Здравствуйте! Интересует объект '+o.id)}">Записаться на просмотр</a>
+  const o=L[i];cur=o;
+  const gal=document.getElementById('gal');
+  gal.innerHTML=o.photos.map(([f,c],j)=>`<div class="slide"><img src="img/${f}" alt="${esc(c)}" loading="${j<2?'eager':'lazy'}"><span class="cap">${esc(c)} · ${j+1}/${o.photos.length}</span></div>`).join('');
+  gal.scrollLeft=0;
+  document.getElementById('thumbs').innerHTML=o.photos.map(([f,c],j)=>`<button data-t="${j}" aria-label="${esc(c)}" aria-current="${j===0}"><img src="img/${f}" alt="" loading="lazy"></button>`).join('');
+  const price=o.night?`<div class="fact"><b>${esc(o.night)}</b><span>за ночь</span></div>`:`<div class="fact"><b>${num(o.price)} млн ₫</b><span>в месяц, ${usd(o.price)}${o.priceNote?', '+esc(o.priceNote):''}</span></div>`;
+  const facts=[price,o.m2?`<div class="fact"><b>${o.m2} м²</b><span>площадь</span></div>`:'',o.dep!=='уточняется'?`<div class="fact"><b>${esc(o.dep)}</b><span>депозит</span></div>`:'',o.min!=='уточняется'?`<div class="fact"><b>${esc(o.min)}</b><span>срок</span></div>`:''].join('');
+  const msg=CONTACT+'?text='+encodeURIComponent('Здравствуйте! Интересует объект '+o.id+' ('+o.title+')');
+  document.getElementById('dbody').innerHTML=`<h2>${esc(o.title)}</h2><div class="meta">${esc(o.d)} · ${esc(o.id)}</div>
+  ${o.video?`<button class="vbtn" id="vplay">▶ Смотреть видео от хозяина</button>`:''}
+  <div class="facts">${facts}</div>
+  <p style="margin:0 0 14px;font-size:15px"><b>Коммуналка:</b> ${esc(o.util)}.</p>
+  <div class="pc"><div class="plus"><h4>Плюсы</h4><ul>${o.plus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="minus"><h4>Честно о минусах</h4><ul>${o.minus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+  <a class="cta" data-go="${msg}" href="${msg}">Записаться на просмотр</a>
   <div class="small">Точный адрес сообщаем после записи на просмотр.</div>`;
   document.getElementById('dlg').showModal();
 }
+const gal=document.getElementById('gal');
+gal.addEventListener('scroll',()=>{const j=Math.round(gal.scrollLeft/gal.clientWidth);document.querySelectorAll('#thumbs button').forEach((b,k)=>b.setAttribute('aria-current',k===j))},{passive:true});
+const toSlide=j=>gal.scrollTo({left:j*gal.clientWidth,behavior:'smooth'});
+document.getElementById('gp').onclick=()=>toSlide(Math.round(gal.scrollLeft/gal.clientWidth)-1);
+document.getElementById('gn').onclick=()=>toSlide(Math.round(gal.scrollLeft/gal.clientWidth)+1);
+document.getElementById('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)toSlide(+b.dataset.t)});
 document.addEventListener('click',e=>{
+  if(e.target.closest('#vplay')&&cur){gal.insertAdjacentHTML('afterbegin',`<div class="slide"><video class="v" src="${cur.video}" controls autoplay playsinline muted></video><span class="cap">Видео от хозяина</span></div>`);gal.scrollLeft=0;e.target.closest('#vplay').remove();return}
   const lk=e.target.closest('a[data-go]');if(lk){e.preventDefault();go(lk.dataset.go);return}
   if(e.target.closest('#openReq,[data-req]')){document.getElementById('req').showModal();return}
-  const c=e.target.closest('.chip[data-k]');
-  if(c){F[c.dataset.k]=c.dataset.v;chips();render();return}
-  if(e.target.closest('#reset')){F.d=F.r=F.p=F.t='all';chips();render();return}
+  const c=e.target.closest('.chip[data-k]');if(c){F[c.dataset.k]=c.dataset.v;chips();render();return}
+  if(e.target.closest('#reset')){F.a=F.k=F.p='all';chips();render();return}
   const card=e.target.closest('.card');if(card)open(+card.dataset.i);
 });
 const dlg=document.getElementById('dlg');
 document.getElementById('dclose').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{gal.innerHTML=''});
 
-const RQ={d:['Ан Тхыонг / Ми Кхе','Ми Ан','Фыок Ми','Сон Чя','Хай Тяу (центр)','Не важно'],t:['Студия','1 спальня','2 спальни','3+ спальни','Дом','Вилла'],w:['Бассейн','Вид на море','Рядом с пляжем','Можно с животными','Рабочее место','Стиральная машина','Парковка байка','Рядом школа']};
+const RQ={d:['Ан Тхыонг / Ми Кхе','Ми Ан','Сон Чя','FPT City','Хай Тяу (центр)','Не важно'],t:['Студия','1 спальня','2 спальни','3+ спальни','Дом','Посуточно'],w:['Бассейн','Вид на море','Рядом с пляжем','Можно с животными','Рабочее место','Стиральная машина','Парковка байка','Рядом школа']};
 const RS={d:new Set(),t:new Set(),w:new Set()};
 function rchips(){['d','t','w'].forEach(k=>{document.getElementById('r-'+k).innerHTML=RQ[k].map(v=>`<button type="button" class="chip" data-rk="${k}" data-rv="${esc(v)}" aria-pressed="${RS[k].has(v)}">${esc(v)}</button>`).join('')})}
 rchips();
@@ -216,8 +226,6 @@ document.getElementById('rform').addEventListener('submit',e=>{
   go(CONTACT+'?text='+encodeURIComponent(lines.join('\n')));
 });
 chips();render();
-}
+try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}
 </script>
-
-<script>try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}</script>
 </html>
