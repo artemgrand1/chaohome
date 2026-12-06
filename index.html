@@ -68,6 +68,11 @@ dialog::backdrop{background:rgba(5,20,35,.7)}
 .fact{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .fact b{display:block;font-size:16px}
 .fact span{font-size:13px;color:var(--mute)}
+.map{margin:16px 0 4px}.map h4{margin:0 0 8px;font-size:15px}
+.map iframe{width:100%;height:220px;border:0;border-radius:14px;display:block;background:#e9eef0}
+.map .mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.map .mbtn{flex:1 1 auto;text-align:center;padding:11px 12px;border-radius:12px;border:1px solid currentColor;color:var(--sea);font-weight:600;font-size:15px;text-decoration:none;background:none;cursor:pointer;font-family:inherit}
+.map .dist{font-size:14px;margin-top:6px;opacity:.8}
 .pc{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:480px){.pc{grid-template-columns:1fr}}
 .pc h4{margin:0 0 6px;font-size:15px}
@@ -187,6 +192,9 @@ function open(i){
   <div class="facts">${facts}</div>
   <p style="margin:0 0 14px;font-size:15px"><b>Коммуналка:</b> ${esc(o.util)}.</p>
   <div class="pc"><div class="plus"><h4>Плюсы</h4><ul>${o.plus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="minus"><h4>Честно о минусах</h4><ul>${o.minus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+  ${o.geo?`<div class="map"><h4>Где это</h4><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Карта" src="https://maps.google.com/maps?q=${o.geo[0]},${o.geo[1]}&z=15&hl=ru&output=embed"></iframe>
+  <div class="mrow"><a class="mbtn" data-ext="https://www.google.com/maps/dir/?api=1&destination=${o.geo[0]},${o.geo[1]}" href="https://www.google.com/maps/dir/?api=1&destination=${o.geo[0]},${o.geo[1]}" target="_blank" rel="noopener">Открыть в Google Maps</a><button class="mbtn" id="mydist">Сколько от меня?</button></div>
+  <div class="dist" id="distout">Точка на карте примерная, в радиусе 300 м.</div></div>`:''}
   <a class="cta" data-go="${msg}" href="${msg}">Записаться на просмотр</a>
   <div class="small">Точный адрес сообщаем после записи на просмотр.</div>`;
   document.getElementById('dlg').showModal();
@@ -197,7 +205,16 @@ const toSlide=j=>gal.scrollTo({left:j*gal.clientWidth,behavior:'smooth'});
 document.getElementById('gp').onclick=()=>toSlide(Math.round(gal.scrollLeft/gal.clientWidth)-1);
 document.getElementById('gn').onclick=()=>toSlide(Math.round(gal.scrollLeft/gal.clientWidth)+1);
 document.getElementById('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)toSlide(+b.dataset.t)});
+const km=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 document.addEventListener('click',e=>{
+  const x=e.target.closest('[data-ext]');
+  if(x){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData){e.preventDefault();Telegram.WebApp.openLink(x.dataset.ext);return}}catch(_){}return}
+  if(e.target.id==='mydist'&&cur&&cur.geo){const out=document.getElementById('distout');
+    if(!navigator.geolocation){out.textContent='Не получилось определить ваше место. Откройте Google Maps, там будет маршрут.';return}
+    out.textContent='Определяю, где вы…';
+    navigator.geolocation.getCurrentPosition(p=>{const k=km([p.coords.latitude,p.coords.longitude],cur.geo);out.textContent='≈ '+(k<1?Math.round(k*10)*100+' м':k.toFixed(1).replace('.',',')+' км')+' от вас по прямой. Точный маршрут в Google Maps.'},
+      ()=>{out.textContent='Нет доступа к геолокации. Нажмите «Открыть в Google Maps», там будет расстояние и маршрут.'},{timeout:10000,maximumAge:600000});return}
+
   if(e.target.closest('#vplay')&&cur){gal.insertAdjacentHTML('afterbegin',`<div class="slide"><video class="v" src="${cur.video}" controls autoplay playsinline muted></video><span class="cap">Видео от хозяина</span></div>`);gal.scrollLeft=0;e.target.closest('#vplay').remove();return}
   const lk=e.target.closest('a[data-go]');if(lk){e.preventDefault();go(lk.dataset.go);return}
   if(e.target.closest('#openReq,[data-req]')){document.getElementById('req').showModal();return}
