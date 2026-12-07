@@ -184,7 +184,7 @@ function open(i){
   gal.innerHTML=o.photos.map(([f,c],j)=>`<div class="slide"><img src="${f}" alt="${esc(c)}" loading="${j<2?'eager':'lazy'}"><span class="cap">${esc(c)} · ${j+1}/${o.photos.length}</span></div>`).join('');
   gal.scrollLeft=0;
   document.getElementById('thumbs').innerHTML=o.photos.map(([f,c],j)=>`<button data-t="${j}" aria-label="${esc(c)}" aria-current="${j===0}"><img src="${f}" alt="" loading="lazy"></button>`).join('');
-  const price=o.night?`<div class="fact"><b>${esc(o.night)}</b><span>за ночь</span></div>`:`<div class="fact"><b>${num(o.price)} млн ₫</b><span>в месяц, ${usd(o.price)}${o.priceNote?', '+esc(o.priceNote):''}</span></div>`;
+  const price=o.night?`<div class="fact"><b>${esc(o.night)}</b><span>за ночь</span></div>`:`<div class="fact"><b>${num(o.price)} млн ₫</b><span>в месяц, ${usd(o.price)}${o.priceNote&&o.priceNote!=='уточняется'?', '+esc(o.priceNote):''}</span></div>`;
   const facts=[price,o.m2?`<div class="fact"><b>${o.m2} м²</b><span>площадь</span></div>`:'',o.dep!=='уточняется'?`<div class="fact"><b>${esc(o.dep)}</b><span>депозит</span></div>`:'',o.min!=='уточняется'?`<div class="fact"><b>${esc(o.min)}</b><span>срок</span></div>`:''].join('');
   const msg=CONTACT+'?text='+encodeURIComponent('Здравствуйте! Интересует объект '+o.id+' ('+o.title+')');
   document.getElementById('dbody').innerHTML=`<h2>${esc(o.title)}</h2><div class="meta">${esc(o.d)} · ${esc(o.id)}</div>
