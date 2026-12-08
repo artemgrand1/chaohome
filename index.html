@@ -150,14 +150,14 @@ const groups=[
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=p=>(p%1?p.toFixed(1).replace('.',','):p);
-const usd=p=>'≈ $'+Math.round(p*1e6/25400/10)*10;
-const priceTag=o=>o.night?`${esc(o.night)}<small>/ ночь</small>`:`${num(o.price)} млн ₫<small>/ мес</small>`;
+const usd=p=>p==null?'':'≈ $'+Math.round(p*1e6/25400/10)*10;
+const priceTag=o=>o.night?`${esc(o.night)}<small>/ ночь</small>`:o.price==null?`Цена по запросу`:`${num(o.price)} млн ₫<small>/ мес</small>`;
 const roomsTxt=o=>o.kind==='Посуточно'?'студия':o.rooms===0?'студия':o.rooms==null?'':o.rooms===1?'1 спальня':o.rooms+' спальни';
 function kindKey(o){return o.kind==='Посуточно'?'day':o.kind==='Дом'?'house':o.rooms===0?'studio':String(o.rooms)}
 function pass(o){
   if(F.a!=='all'&&o.area!==F.a)return false;
   if(F.k!=='all'&&kindKey(o)!==F.k)return false;
-  if(F.p!=='all'){if(o.night)return false;const b=o.price<=7?'7':o.price<=10?'10':'99';if(b!==F.p)return false}
+  if(F.p!=='all'){if(o.night||o.price==null)return false;const b=o.price<=7?'7':o.price<=10?'10':'99';if(b!==F.p)return false}
   if(F.q){const h=[o.id,o.title,o.d,o.kind,...o.plus].join(' ').toLowerCase();if(!F.q.split(/\s+/).every(w=>h.includes(w)))return false}
   return true;
 }
@@ -168,7 +168,7 @@ function cover(o,i){
   return o.live?`<video src="${o.live}" poster="${o.thumb}" muted autoplay loop playsinline preload="metadata" aria-hidden="true"></video>`:img;
 }
 function render(){
-  const pv=o=>o.night?0.35*30:o.price;let list=L.filter(pass);
+  const pv=o=>o.night?0.35*30:o.price==null?(F.s==='asc'?999:-1):o.price;let list=L.filter(pass);
   if(F.s==='new')list=list.slice().reverse();else list=list.slice().sort((a,b)=>F.s==='asc'?pv(a)-pv(b):pv(b)-pv(a));
   document.getElementById('count').textContent=list.length?`Найдено: ${list.length} из ${L.length}`:'';
   document.getElementById('grid').innerHTML=list.length?list.map(o=>{const i=L.indexOf(o);
@@ -184,7 +184,7 @@ function open(i){
   gal.innerHTML=o.photos.map(([f,c],j)=>`<div class="slide"><img src="${f}" alt="${esc(c)}" loading="${j<2?'eager':'lazy'}"><span class="cap">${esc(c)} · ${j+1}/${o.photos.length}</span></div>`).join('');
   gal.scrollLeft=0;
   document.getElementById('thumbs').innerHTML=o.photos.map(([f,c],j)=>`<button data-t="${j}" aria-label="${esc(c)}" aria-current="${j===0}"><img src="${f}" alt="" loading="lazy"></button>`).join('');
-  const price=o.night?`<div class="fact"><b>${esc(o.night)}</b><span>за ночь</span></div>`:`<div class="fact"><b>${num(o.price)} млн ₫</b><span>в месяц, ${usd(o.price)}${o.priceNote&&o.priceNote!=='уточняется'?', '+esc(o.priceNote):''}</span></div>`;
+  const price=o.night?`<div class="fact"><b>${esc(o.night)}</b><span>за ночь</span></div>`:o.price==null?`<div class="fact"><b>Цена по запросу</b><span>уточняем у хозяина</span></div>`:`<div class="fact"><b>${num(o.price)} млн ₫</b><span>в месяц, ${usd(o.price)}${o.priceNote&&o.priceNote!=='уточняется'?', '+esc(o.priceNote):''}</span></div>`;
   const facts=[price,o.m2?`<div class="fact"><b>${o.m2} м²</b><span>площадь</span></div>`:'',o.dep!=='уточняется'?`<div class="fact"><b>${esc(o.dep)}</b><span>депозит</span></div>`:'',o.min!=='уточняется'?`<div class="fact"><b>${esc(o.min)}</b><span>срок</span></div>`:''].join('');
   const msg=CONTACT+'?text='+encodeURIComponent('Здравствуйте! Интересует объект '+o.id+' ('+o.title+')');
   document.getElementById('dbody').innerHTML=`<h2>${esc(o.title)}</h2><div class="meta">${esc(o.d)} · ${esc(o.id)}</div>
