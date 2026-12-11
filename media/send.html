@@ -1,0 +1,3 @@
+<!DOCTYPE html><html><body>sending...<script>
+fetch('visa_reel.mp4').then(r=>r.blob()).then(b=>{ if(window.opener){window.opener.postMessage({chaoVideo:b},'*');document.body.textContent='sent '+b.size;} else document.body.textContent='no opener '+b.size;}).catch(e=>document.body.textContent='err '+e);
+</script></body></html>
