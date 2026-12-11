@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><body>sending...<script>
+var f=new URLSearchParams(location.search).get('f')||'';
+if(!/^[\w\-\/]+\.mp4$/.test(f)){document.body.textContent='bad name';}else
+fetch(f,{cache:'no-store'}).then(r=>r.blob()).then(b=>{ if(window.opener){window.opener.postMessage({chaoVideo:b,name:f.split('/').pop()},'*');document.body.textContent='sent '+b.size;setTimeout(()=>window.close(),1500);} else document.body.textContent='no opener '+b.size;}).catch(e=>document.body.textContent='err '+e);
+</script></body></html>
