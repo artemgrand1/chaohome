@@ -1,13 +1,15 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<title>Chào Home каталог</title>
+<title>Chào Home — аренда жилья во Вьетнаме</title>
+<meta name="description" content="Сервис подбора жилья напрямую от хозяев-вьетнамцев и проверенных партнёров. Вы нам ничего не платите. По всему Вьетнаму: Дананг, Нячанг, Фукуок, Ханой, Хошимин.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffdf8,#0b1620);--card:light-dark(#ffffff,#132433);--ink:light-dark(#0f2233,#eaf2f8);--mute:light-dark(#5a6b7a,#9db0c0);--sea:light-dark(#0b5d7a,#3aa0c8);--sand:light-dark(#f4ecdd,#1d2a33);--coral:#ff6a4d;--lamp:#f4b528;--line:light-dark(#e6e1d6,#22374a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
 .pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1100px;margin:0 auto}
@@ -104,8 +106,8 @@ dialog::backdrop{background:rgba(5,20,35,.7)}
   </svg>
   <div class="in pad"><div class="wrap">
     <div style="display:flex;gap:8px;align-items:center;font:700 15px Unbounded,sans-serif;margin-bottom:10px"><svg width="30" height="20" viewBox="300 270 480 180" aria-hidden="true"><path d="M330 430 L540 290 L750 430" fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/></svg>Chào Home</div>
-    <h1 id="h1">Жильё в Дананге на месяцы</h1>
-    <p>Квартиры, студии и дома напрямую от хозяев. Настоящие фото и видео, местные цены, договор и регистрация на русском.</p>
+    <h1 id="h1">Жильё во Вьетнаме на месяцы</h1>
+    <p>Сервис подбора жилья напрямую от хозяев-вьетнамцев и проверенных партнёров. Вы нам ничего не платите. По всему Вьетнаму.</p>
     <button class="pick" id="openReq">Подобрать жильё по моим критериям</button>
   </div></div>
 </header>
@@ -152,10 +154,10 @@ const CITIES={
  hanoi:{n:'Ханой',in:'в Ханое',a:[['hn-hk','Хоан Кием, центр'],['hn-th','Тэй Хо'],['hn-bd','Ба Динь'],['hn-cg','Кау Зай'],['hn-other','Другие районы']]}
 };
 const cityOf=o=>o.city||'danang';
-const F={c:(()=>{try{const c=new URLSearchParams(location.search).get('city');return CITIES[c]?c:'danang'}catch(e){return 'danang'}})(),a:'all',k:'all',p:'all',q:'',s:'new'};
+const F={c:(()=>{try{const c=new URLSearchParams(location.search).get('city');return CITIES[c]?c:'all'}catch(e){return 'all'}})(),a:'all',k:'all',p:'all',q:'',s:'new'};
 const groups=()=>[
- ['f-c','c',Object.entries(CITIES).map(([k,v])=>[k,v.n+(L.length?' · '+L.filter(o=>cityOf(o)===k).length:'')])],
- ['f-a','a',[['all','Все районы'],...CITIES[F.c].a]],
+ ['f-c','c',[['all','Все города'+(L.length?' · '+L.length:'')],...Object.entries(CITIES).filter(([k])=>F.c===k||L.some(o=>cityOf(o)===k)).map(([k,v])=>[k,v.n+' · '+L.filter(o=>cityOf(o)===k).length])]],
+ ['f-a','a',F.c==='all'?[]:[['all','Все районы'],...CITIES[F.c].a]],
  ['f-k','k',[['all','Любое жильё'],['studio','Студии'],['1','1 спальня'],['house','Дома'],['day','Посуточно']]],
  ['f-p','p',[['all','Любая цена'],['7','до 7 млн'],['10','7–10 млн'],['99','от 10 млн']]]
 ];
@@ -166,14 +168,14 @@ const priceTag=o=>o.night?`${esc(o.night)}<small>/ ночь</small>`:o.price==nu
 const roomsTxt=o=>o.kind==='Посуточно'?'студия':o.rooms===0?'студия':o.rooms==null?'':o.rooms===1?'1 спальня':o.rooms+' спальни';
 function kindKey(o){return o.kind==='Посуточно'?'day':o.kind==='Дом'?'house':o.rooms===0?'studio':String(o.rooms)}
 function pass(o){
-  if(cityOf(o)!==F.c)return false;
+  if(F.c!=='all'&&cityOf(o)!==F.c)return false;
   if(F.a!=='all'&&o.area!==F.a)return false;
   if(F.k!=='all'&&kindKey(o)!==F.k)return false;
   if(F.p!=='all'){if(o.night||o.price==null)return false;const b=o.price<=7?'7':o.price<=10?'10':'99';if(b!==F.p)return false}
   if(F.q){const h=[o.id,o.title,o.d,o.kind,...o.plus].join(' ').toLowerCase();if(!F.q.split(/\s+/).every(w=>h.includes(w)))return false}
   return true;
 }
-function chips(){document.getElementById('h1').textContent='Жильё '+CITIES[F.c].in+' на месяцы';groups().forEach(([id,k,opts])=>{document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${F[k]===v}">${esc(l)}</button>`).join('')})}
+function chips(){document.getElementById('h1').textContent='Жильё '+(F.c==='all'?'во Вьетнаме':CITIES[F.c].in)+' на месяцы';document.getElementById('f-a').hidden=F.c==='all';groups().forEach(([id,k,opts])=>{document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${F[k]===v}">${esc(l)}</button>`).join('')})}
 const origins=['30% 60%','70% 40%','50% 70%','40% 30%','60% 55%'];
 function cover(o,i){
   const img=`<img class="kb" style="--o:${origins[i%5]}" src="${o.thumb}" alt="${esc(o.title)}" loading="${i<2?'eager':'lazy'}">`;
@@ -182,11 +184,11 @@ function cover(o,i){
 function render(){
   const pv=o=>o.night?0.35*30:o.price==null?(F.s==='asc'?999:-1):o.price;let list=L.filter(pass);
   if(F.s==='new')list=list.slice().reverse();else list=list.slice().sort((a,b)=>F.s==='asc'?pv(a)-pv(b):pv(b)-pv(a));
-  document.getElementById('count').textContent=list.length?`Найдено: ${list.length} из ${L.filter(o=>cityOf(o)===F.c).length}`:'';
+  document.getElementById('count').textContent=list.length?`Найдено: ${list.length} из ${F.c==='all'?L.length:L.filter(o=>cityOf(o)===F.c).length}`:'';
   document.getElementById('grid').innerHTML=list.length?list.map(o=>{const i=L.indexOf(o);
     const b=[o.live?'<span class="badge">● живое фото</span>':'',o.video?'<span class="badge">▶ видео</span>':''].join('');
     const pills=[o.m2?o.m2+' м²':'',o.min&&o.min!=='уточняется'?o.min:'',o.night?'':usd(o.price)].filter(Boolean).map(t=>`<span class="pill">${esc(t)}</span>`).join('');
-    return `<button class="card" data-i="${i}"><div class="ph">${cover(o,i)}<span class="tag">${priceTag(o)}</span><div class="badges">${b}</div><span class="nphotos">${o.photos.length} фото</span></div><div class="body"><h3>${esc(o.title)}</h3><div class="meta">${esc(o.d)}</div><div class="pills">${pills}</div></div></button>`}).join('')
+    return `<button class="card" data-i="${i}"><div class="ph">${cover(o,i)}<span class="tag">${priceTag(o)}</span><div class="badges">${b}</div><span class="nphotos">${o.photos.length} фото</span></div><div class="body"><h3>${esc(o.title)}</h3><div class="meta">${F.c==='all'?esc(CITIES[cityOf(o)].n)+' · ':''}${esc(o.d)}</div><div class="pills">${pills}</div></div></button>`}).join('')
     :`<div class="empty">Под эти фильтры пока ничего нет.<br><br><button class="chip" id="reset">Сбросить фильтры</button> <button class="chip" data-req="1">Оставить заявку на подбор</button></div>`;
 }
 let cur=null;
@@ -230,7 +232,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#vplay')&&cur){gal.insertAdjacentHTML('afterbegin',`<div class="slide"><video class="v" src="${cur.video}" controls autoplay playsinline muted></video><span class="cap">Видео от хозяина</span></div>`);gal.scrollLeft=0;e.target.closest('#vplay').remove();return}
   const lk=e.target.closest('a[data-go]');if(lk){e.preventDefault();go(lk.dataset.go);return}
   if(e.target.closest('#openReq,[data-req]')){document.getElementById('req').showModal();return}
-  const c=e.target.closest('.chip[data-k]');if(c){F[c.dataset.k]=c.dataset.v;if(c.dataset.k==='c'){F.a='all';RS.d.clear();document.getElementById('r-city').value=F.c;rchips()}chips();render();return}
+  const c=e.target.closest('.chip[data-k]');if(c){F[c.dataset.k]=c.dataset.v;if(c.dataset.k==='c'){F.a='all';RS.d.clear();document.getElementById('r-city').value=F.c==='all'?'danang':F.c;rchips()}chips();render();return}
   if(e.target.closest('#reset')){F.a=F.k=F.p='all';F.q='';document.getElementById('q').value='';chips();render();return}
   const card=e.target.closest('.card');if(card)open(+card.dataset.i);
 });
@@ -242,7 +244,7 @@ dlg.addEventListener('close',()=>{gal.innerHTML=''});
 const RQD={danang:['Ан Тхыонг / Ми Кхе','Ми Ан','Сон Чя','FPT City','Хай Тяу (центр)','Не важно']};
 const RQ={get d(){const c=document.getElementById('r-city').value||'danang';return RQD[c]||[...CITIES[c].a.map(x=>x[1]),'Не важно']},t:['Студия','1 спальня','2 спальни','3+ спальни','Дом','Посуточно'],w:['Бассейн','Вид на море','Рядом с пляжем','Можно с животными','Рабочее место','Стиральная машина','Парковка байка','Рядом школа']};
 const RS={d:new Set(),t:new Set(),w:new Set()};
-document.getElementById('r-city').innerHTML=Object.entries(CITIES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');document.getElementById('r-city').value=F.c;
+document.getElementById('r-city').innerHTML=Object.entries(CITIES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');document.getElementById('r-city').value=F.c==='all'?'danang':F.c;
 document.getElementById('r-city').addEventListener('change',()=>{RS.d.clear();rchips()});
 function rchips(){['d','t','w'].forEach(k=>{document.getElementById('r-'+k).innerHTML=RQ[k].map(v=>`<button type="button" class="chip" data-rk="${k}" data-rv="${esc(v)}" aria-pressed="${RS[k].has(v)}">${esc(v)}</button>`).join('')})}
 rchips();
