@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>Chào Home — аренда жилья во Вьетнаме</title>
-<meta name="description" content="Сервис подбора жилья напрямую от хозяев-вьетнамцев и проверенных партнёров. Вы нам ничего не платите. По всему Вьетнаму: Дананг, Нячанг, Фукуок, Ханой, Хошимин.">
+<meta name="description" content="Квартиры во Вьетнаме напрямую от хозяев: Дананг, Нячанг, Фукуок, Ханой, Хошимин. Подбор бесплатно, без предоплаты. Сопровождение после заселения — 500 000 ₫/мес.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +92,13 @@ dialog::backdrop{background:rgba(5,20,35,.7)}
 .fm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fm .err{color:var(--coral);font-size:14px;margin-top:8px}
 .srow{gap:8px}.srow input,.srow select{font:inherit;font-size:15px;padding:9px 12px;border-radius:12px;border:1px solid rgba(11,47,63,.18);background:#fff;color:inherit;min-width:0}.srow input{flex:1 1 180px}.srow select{flex:0 0 auto}
+.why{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.why summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.why summary::-webkit-details-marker{display:none}
+.why summary::after{content:"+";color:var(--sea);font-size:20px;line-height:1}
+.why[open] summary::after{content:"−"}
+.why ol{margin:0;padding:0 16px 14px 36px;display:grid;gap:6px;font-size:15px}
+.why b{color:var(--sea)}
 </style>
 
 <header>
@@ -107,7 +114,7 @@ dialog::backdrop{background:rgba(5,20,35,.7)}
   <div class="in pad"><div class="wrap">
     <div style="display:flex;gap:8px;align-items:center;font:700 15px Unbounded,sans-serif;margin-bottom:10px"><svg width="30" height="20" viewBox="300 270 480 180" aria-hidden="true"><path d="M330 430 L540 290 L750 430" fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/></svg>Chào Home</div>
     <h1 id="h1">Жильё во Вьетнаме на месяцы</h1>
-    <p>Сервис подбора жилья напрямую от хозяев-вьетнамцев и проверенных партнёров. Вы нам ничего не платите. По всему Вьетнаму.</p>
+    <p>Квартиры во Вьетнаме напрямую от хозяев. Подбор бесплатно, без предоплаты. Сопровождение после заселения — 500&nbsp;000&nbsp;₫/мес.</p>
     <button class="pick" id="openReq">Подобрать жильё по моим критериям</button>
   </div></div>
 </header>
@@ -121,6 +128,16 @@ dialog::backdrop{background:rgba(5,20,35,.7)}
 </div></nav>
 
 <main class="pad"><div class="wrap">
+  <details class="why"><summary>Почему Chào Home: 8 причин</summary><ol>
+    <li><b>Подбор бесплатно</b>, без предоплаты и залогов нам.</li>
+    <li><b>Каталог с фото и видео от хозяев</b>: выбрать можно сразу.</li>
+    <li><b>Цены напрямую от хозяев</b>, без цепочки посредников.</li>
+    <li><b>Честный минус</b> у каждого объекта.</li>
+    <li><b>Видео-показ до приезда</b>: можно забронировать до прилёта.</li>
+    <li><b>Сопровождение после заселения — 500&nbsp;000&nbsp;₫ в&nbsp;месяц</b>: вопросы с хозяином, поломки, свет и вода, регистрация иностранца.</li>
+    <li><b>Ответ в Telegram в течение часа</b>, показ в течение суток.</li>
+    <li><b>Проверяем договор</b> и помогаем вернуть депозит при выезде.</li>
+  </ol></details>
   <div class="count" id="count"></div>
   <div class="grid" id="grid"></div>
 </div></main>
